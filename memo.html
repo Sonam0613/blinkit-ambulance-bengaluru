@@ -26,38 +26,39 @@ li{margin-bottom:6px}@media print{nav{display:none}}
 </thead>
 <tbody>
 <tr>
-<td><strong>Today, 6 pm</strong></td>
-<td><strong>1.2%</strong> of Bengaluru (BBMP) residents within 10 minutes (8.1% at night)</td>
-<td>The four live areas cover a small, dense pocket of south-east Bengaluru.</td>
+<td><strong>With 4 added depots</strong></td>
+<td><strong>14.5%</strong> of Bengaluru (BBMP) residents within 10 minutes at 6 pm (47.5% at night)</td>
+<td>Four well-placed depots lift peak coverage about 14 times.</td>
 </tr>
 <tr>
-<td><strong>With 4 added depots</strong></td>
-<td><strong>14.7%</strong> at 6 pm (47.7% at night)</td>
-<td>Four well-placed depots take peak coverage up about 12 times.</td>
+<td><strong>Today, 6 pm</strong></td>
+<td><strong>about 1%</strong> (7.8% at night)</td>
+<td>The 2 live depots sit in a small, dense pocket of south-east Bengaluru.</td>
 </tr>
 <tr>
 <td><strong>Paramedics needed</strong></td>
-<td><strong>about 81</strong> on the roster (62 paramedic shifts a day)</td>
-<td>For 8 depots serving all of BBMP, at 1 emergency per 100,000 people a day.</td>
+<td><strong>about 75</strong> on the roster (57 paramedic shifts a day)</td>
+<td>For the 2 live plus 4 new depots serving all of BBMP, at 1 emergency per 100,000 people a day.</td>
 </tr>
 </tbody>
 </table></div>
-<p>All three are outside-in estimates. The 6 pm speed is calibrated against 20 routes I timed in Google Maps. Demand is the least certain input.</p>
-<p>A note on the metric: Blinkit reports the share of <em>its own cases</em> reached in 10 minutes (83% of the first 594 in Gurugram). I measure something different, the share of <em>all residents</em> an ambulance could reach in 10 minutes. That shows how far the network has to grow before the promise holds city-wide.</p>
+<p>All three are outside-in estimates. The 6 pm speed is calibrated on 20 Google Maps routes. Demand is the least certain input.</p>
+<p>A note on the metric: Blinkit reports the share of <em>its own cases</em> reached in 10 minutes (83% of the first 594 in Gurugram). I measure something different: the share of <em>all residents</em> an ambulance could reach in 10 minutes. That shows how far the network has to grow before the promise holds city-wide.</p>
 <h2>Context</h2>
 <ul>
 <li>Blinkit Ambulance launched in Gurugram in January 2025 with 5 Basic Life Support ambulances, each with a paramedic, an assistant and a trained driver, booked through the Blinkit app. It grew to 12 vehicles there. <em>(Franchise India, Outlook Business, Business Standard)</em></li>
 <li>It reached patients within 10 minutes in 83% of its first 594 cases, and handled more than 4,200 emergencies across Delhi NCR in its first year. <em>(Storyboard18, Jan 2026)</em></li>
-<li>Bengaluru launched on 18 Nov 2026 in Domlur, Indiranagar, BTM Layout and Bommanahalli, with 4 ambulances across 2 depots. <em>(MediaNews4U, 18 Nov 2026; NewKerala and YourStory, Nov 2026)</em></li>
-<li>In November 2026 Blinkit started charging ₹2,500 for non-emergency transfers. Emergency rides stay free, and the money goes to the Eternal Foundation. <em>(<a href="https://x.com/deepigoyal/status/2118233615473541361">Deepinder Goyal, post on X, Nov 2026</a>)</em></li>
+<li>Bengaluru launched on 18 Nov 2026 with 4 ambulances across 2 depots, serving Domlur, Indiranagar, BTM Layout and Bommanahalli. <em>(MediaNews4U, 18 Nov 2026; NewKerala and YourStory, Nov 2026)</em></li>
+<li>In November 2026 Blinkit started charging ₹2,500 for non-emergency transfers. Emergency rides stay free, and the money goes to the Eternal Foundation. <em>(<a href="https://x.com/deepigoyal/status/2118233615473541361">Deepinder Goyal, post on X, Nov 2026</a>; also reported by NewKerala and YourStory, Nov 2026)</em></li>
 <li>Paramedic availability is the main bottleneck, and the training academy is scaling as fast as quality allows. <em>(Deepinder Goyal)</em></li>
 </ul>
 <h2>What I did</h2>
 <ol>
 <li><strong>Split the city into hexagons.</strong> 942 hexagons of about 0.74 km² each over the 243 BBMP wards, with WorldPop's 2020 population grid summed into them (11.7 million people).</li>
 <li><strong>Built a drive-time model</strong> on the OpenStreetMap road network (one-way streets respected), with a speed for each road type. A hexagon is covered if an ambulance reaches it in 10 minutes: 2 minutes to dispatch plus the drive.</li>
-<li><strong>Calibrated 6 pm traffic.</strong> I timed 20 routes across the city in Google Maps on a weekday at 6 pm. Peak speeds come out at 49% of free-flow (my starting guess was 55%). After calibration the model is off by 3.9 minutes per route on average, with almost no bias, on routes of 26 to 55 minutes.</li>
-<li><strong>Placed depots with an optimiser.</strong> The model picks the spot that brings the most new people inside 10 minutes, then the next, and so on (a maximal covering location model, the standard method for siting ambulances). At my first guess of 55% I also solved the 4-depot case exactly. It picked the same 4 sites as the step-by-step method.</li>
+<li><strong>Placed the 2 live depots.</strong> The exact sites aren't public, so I put Depot A at Domlur and Depot B at BTM Layout. The other pairings (Indiranagar or Bommanahalli instead) give 0.7% to 1.0% today, and the same 4 added depots.</li>
+<li><strong>Calibrated 6 pm traffic.</strong> For 20 cross-city routes I took Google Maps' typical range for a weekday at 6 pm and used a cautious value within it. Peak speeds come out at 49% of free-flow (my first guess was 55%). After calibration the model is off by 3.9 minutes per route on average, with almost no bias. These routes are 26 to 55 minutes long, while a 10-minute response is a short local trip, so short trips may behave a little differently.</li>
+<li><strong>Placed depots with an optimiser.</strong> The model picks the spot that brings the most new people inside 10 minutes, then the next, and so on (a maximal covering location model, the standard method for siting ambulances). An exact solve of the 4-depot case picks the same 4 sites.</li>
 <li><strong>Sized the crews with a queueing model</strong> (Erlang C, the same maths call centres use): for each depot and hour, the fewest crews so that 9 in 10 calls find a crew free.</li>
 <li><strong>Prototyped a booking triage step</strong> and modelled how much 6 pm crew load it frees.</li>
 </ol>
@@ -74,38 +75,38 @@ li{margin-bottom:6px}@media print{nav{display:none}}
 <tr>
 <td>1</td>
 <td>Nagapura (next to Malleshwaram)</td>
-<td>5.2%</td>
+<td>5.0%</td>
 </tr>
 <tr>
 <td>2</td>
 <td>Chamrajapet</td>
-<td>8.5%</td>
+<td>8.3%</td>
 </tr>
 <tr>
 <td>3</td>
 <td>Vijayanagar</td>
-<td>11.7%</td>
+<td>11.5%</td>
 </tr>
 <tr>
 <td>4</td>
 <td>Sampangiram Nagar</td>
-<td>14.7%</td>
+<td>14.5%</td>
 </tr>
 </tbody>
 </table></div>
-<p>Picks 5 to 10 (Pulikeshinagar, Yediyur, Shakthi Ganapathi Nagar, Peenya, Maruthi Mandir ward, Srinagar) take 6 pm coverage to 30.5%.</p>
+<p>Picks 5 to 10 (Pulikeshinagar, Yediyur, Shakthi Ganapathi Nagar, Peenya, Maruthi Mandir ward, Srinagar) take 6 pm coverage to 30.2%.</p>
 <p>What this tells me:</p>
 <ol>
-<li><strong>The next depots should go west and central, not further south-east.</strong> All four live areas sit within about 7 km of each other. Domlur and Indiranagar are only about 1.2 km apart, so a second depot there adds little.</li>
-<li><strong>Of my original 10 areas, Malleshwaram is the strongest single add</strong> (+2.5% of BBMP at 6 pm), then Jayanagar (+2.0%), Hebbal (+1.6%) and Koramangala (+1.2%). HSR Layout and JP Nagar add under 0.6% each, because BTM and Bommanahalli already cover them.</li>
+<li><strong>The next depots should go west and central, not further south-east.</strong> Both live depots sit in the same south-east pocket, so the biggest gains are in the dense west and centre.</li>
+<li><strong>Of my original 10 areas, Malleshwaram is the strongest single add</strong> (+2.5% of BBMP at 6 pm), then Jayanagar (+2.0%), Hebbal (+1.6%) and Koramangala (+1.2%). HSR Layout and JP Nagar add under 0.6% each.</li>
 <li><strong>Whitefield, Bellandur and Marathahalli score low here, and I don't fully trust that.</strong> The population grid comes from Census 2011 projections and likely undercounts the IT corridor. Electronic City is outside BBMP, so the model gives it zero. I'd check these against newer data, or Blinkit's own order density, before ruling them out.</li>
 </ol>
 <h2>Paramedics are the real limit</h2>
 <p>Each hexagon goes to its fastest depot. Demand is 1 emergency per 100,000 people a day (assumption). The hourly pattern and the 44-minute average job come from my simulated trip file (made-up, illustrative).</p>
 <ul>
-<li>4 live plus 4 new depots need 19 crews overnight, 19 by day and 24 in the evening: <strong>62 paramedic shifts a day</strong>. With 1.3 people on the roster per daily shift, for weekly offs, leave and training (assumption), that's <strong>about 81 paramedics</strong>.</li>
-<li>The new depots carry most of the load. Nagapura alone serves about 3.6 million people and needs 4 to 5 crews at a time.</li>
-<li>At 2 emergencies per 100,000 a day it rises to about 119 paramedics, and at 5 to about 206.</li>
+<li>The 2 live plus 4 new depots need 18 crews overnight, 18 by day and 21 in the evening: <strong>57 paramedic shifts a day</strong>. With 1.3 people on the roster per daily shift, for weekly offs, leave and training (assumption), that's <strong>about 75 paramedics</strong>.</li>
+<li>The new depots carry most of the load. Nagapura is the nearest depot for about 4.7 million people, so it needs the most crews of any site.</li>
+<li>At 2 emergencies per 100,000 a day it rises to about 108 paramedics, and at 5 to about 194.</li>
 </ul>
 <p>So paramedic hiring has to be planned depot by depot, alongside the site search. The map lets you move the demand rate and see the roster change.</p>
 <h2>Keeping crews for emergencies</h2>
@@ -121,14 +122,16 @@ li{margin-bottom:6px}@media print{nav{display:none}}
 <li>Swap my assumptions for real numbers: depot sites, the hourly call curve, job times and the demand rate.</li>
 <li>Re-run the depot ranking with newer population data and Blinkit's order density for the east.</li>
 <li>Turn the crew planner into a weekly roster sheet for the training academy: paramedics needed per depot, per shift.</li>
-<li>Pilot the triage step on one depot and track under-triage and the 6 pm 10-minute rate.</li>
+<li>Pilot the triage step at one depot and track under-triage and the 6 pm 10-minute rate.</li>
 </ol>
 <h2>Assumptions and sources</h2>
 <ul>
 <li><strong>Population:</strong> WorldPop 2020 constrained 100 m grid, India. <strong>Ward boundaries:</strong> DataMeet Municipal_Spatial_Data (BBMP, 243 wards). <strong>Roads and hospitals:</strong> OpenStreetMap via the Overpass API, Nov 2026.</li>
-<li><strong>Live depot locations:</strong> approximate area centres for Domlur, Indiranagar, BTM Layout and Bommanahalli (assumption; exact sites aren't public).</li>
+<li><strong>Live depot locations:</strong> Domlur and BTM Layout (assumption; exact sites aren't public).</li>
 <li><strong>Speeds (assumption):</strong> motorway 60, trunk 50, primary 40, secondary 35, tertiary 30, unclassified 22, residential 20, living street 12, link roads 25 to 35 km/h; 15 km/h from a hexagon centre to the nearest road.</li>
-<li><strong>6 pm traffic:</strong> 49% of free-flow, fitted to 20 Google Maps routes I timed for a weekday at 6 pm. Google gives car times; ambulances may be a little faster, so this is cautious.</li>
+<li><strong>6 pm traffic:</strong> 49% of free-flow, fitted to 20 routes using a cautious value within Google Maps' typical weekday 6 pm range. Google gives car times; ambulances may be a little faster, so this is cautious.</li>
 <li><strong>Dispatch (assumption):</strong> 2 minutes. <strong>Demand (assumption):</strong> 1 emergency per 100,000 people a day. <strong>Hourly pattern and job time:</strong> simulated trip file, illustrative only. <strong>Roster factor (assumption):</strong> 1.3.</li>
-<li><strong>Methods:</strong> H3 hex grid, Dijkstra drive times, greedy maximal covering location with an exact check in PuLP + HiGHS, Erlang C crew sizing.</li>
-</ul></main></body></html>
+<li><strong>Methods:</strong> H3 hex grid, Dijkstra drive times, greedy maximal covering location with an exact check (HiGHS), Erlang C crew sizing. Full results: data/results_calibrated.json.</li>
+</ul>
+<hr />
+<p><strong>Sonam Oberoi</strong> · sonamoberoi9560@gmail.com · +91 95604 82161 · Live site: https://sonam0613.github.io/blinkit-ambulance-bengaluru/</p></main></body></html>

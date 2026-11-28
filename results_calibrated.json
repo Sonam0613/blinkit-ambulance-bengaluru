@@ -1,0 +1,25 @@
+{
+  "note": "Final run used on the site and in the memo. Outside-in estimates from public data, not Blinkit data. Supersedes initial_run_superseded_peak055_4points.json (first guess of 0.55 peak speed, 4 live areas treated as 4 stations).",
+  "peak_factor": 0.49,
+  "peak_factor_source": "Fitted to 20 cross-city routes; Google Maps typical weekday 6 pm range, cautious value chosen per route (calibration_routes_google_6pm.csv). Mean absolute error 3.9 min.",
+  "dispatch_min": 2,
+  "live_depots": ["Depot A at Domlur (location estimated)", "Depot B at BTM Layout (location estimated)"],
+  "live_depot_note": "Public reports: 4 ambulances across 2 depots serving Domlur, Indiranagar, BTM Layout, Bommanahalli. Other pairings give 0.7% to 1.0% coverage today and the same 4 added depots.",
+  "population_total": 11740981,
+  "coverage_today": {"peak": 0.010, "night": 0.078},
+  "added_depots_greedy": [
+    {"order": 1, "ward": "Nagapura", "peak_after": 0.050, "night_after": 0.236},
+    {"order": 2, "ward": "Chamrajapet", "peak_after": 0.083, "night_after": 0.385},
+    {"order": 3, "ward": "Vijayanagar", "peak_after": 0.115, "night_after": 0.403},
+    {"order": 4, "ward": "Sampangiram Nagar", "peak_after": 0.145, "night_after": 0.475},
+    {"order": 5, "ward": "Pulikeshinagar", "peak_after": 0.172},
+    {"order": 6, "ward": "Yediyur", "peak_after": 0.199},
+    {"order": 7, "ward": "Shakthi Ganapathi Nagar", "peak_after": 0.226},
+    {"order": 8, "ward": "Peenya", "peak_after": 0.251},
+    {"order": 9, "ward": "Maruthi Mandir ward", "peak_after": 0.277},
+    {"order": 10, "ward": "Srinagar", "peak_after": 0.302}
+  ],
+  "exact_4_depot_check": {"solver": "scipy.optimize.milp (HiGHS), optimal", "wards": ["Nagapura", "Chamrajapet", "Vijayanagar", "Sampangiram Nagar"], "peak_share": 0.1445},
+  "crew_plan_2_live_plus_4": {"demand_per_100k_per_day": 1.0, "job_min": 43.8, "job_and_hourly_pattern_source": "SIMULATED_ambulance_trips.csv (made-up, illustrative)", "crews_by_shift": {"00-08": 18, "08-16": 18, "16-24": 21}, "paramedic_shifts_per_day": 57, "roster_factor": 1.3, "paramedics": 75, "paramedics_at_2_per_100k": 108, "paramedics_at_5_per_100k": 194},
+  "candidate_areas_single_add_peak_people": {"Malleshwaram": 291033, "Jayanagar": 229504, "Hebbal": 192392, "Koramangala": 145644, "HSR Layout": 68393, "JP Nagar": 31817, "Whitefield": 12722, "Bellandur": 10367, "Marathahalli": 4584, "Electronic City": 0}
+}
