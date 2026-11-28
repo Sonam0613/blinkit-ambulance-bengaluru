@@ -1,0 +1,9 @@
+numpy
+pandas
+networkx
+h3>=4
+shapely>=2
+rasterio
+scipy
+pulp
+highspy

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booking triage prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<style>
+/* VOICE work: a product prototype shown to an ops team, calm, quick, safe
+   IDEA the booking sheet inside a quick-commerce app, next to the dispatcher's capacity board
+   PICTURE a phone running the 3-question flow, beside a live crew-load meter
+   COLOUR white ground, ink #111318, cobalt #1f4fd8 for scheduled/safe, signal red #d3232f for emergency
+   TYPE Archivo wide 800 + Archivo
+   LAYOUT laptop: phone left, capacity model right; phone screens: phone first, then model */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0f12);--ink:light-dark(#111318,#eceef2);--mute:light-dark(#5b6070,#9aa0ad);--line:light-dark(#e2e4ea,#2a2d35);--panel:light-dark(#f4f5f8,#17191f);--red:light-dark(#d3232f,#ff5a63);--blue:light-dark(#1f4fd8,#7ea2ff);--amber:light-dark(#b25e00,#ffb25a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;padding:12px max(4vw,16px);border-bottom:1px solid var(--line)}
+nav a{color:var(--ink);text-decoration:none;font-weight:600}nav a[aria-current]{color:var(--red)}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.05;letter-spacing:-.02em;font-stretch:112%;font-weight:800;margin:0 0 8px;max-width:22ch;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;font-stretch:108%;font-weight:750;margin:0 0 8px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:68ch}.mute{color:var(--mute)}.small{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:40px;align-items:start;margin-top:20px}
+.phone{border:10px solid #111318;border-radius:36px;background:#fff;color:#111318;min-height:640px;padding:0;overflow:hidden;box-shadow:0 1px 0 #0003;position:relative}
+.sb{display:flex;justify-content:space-between;font-size:13px;font-weight:600;padding:10px 20px 6px}
+.ah{padding:6px 20px 12px;border-bottom:1px solid #e2e4ea}
+.ah b{font-size:18px}.ah span{display:block;font-size:13px;color:#5b6070}
+.scr{padding:18px 20px 22px}
+.step{font-size:13px;color:#5b6070;margin-bottom:6px}
+.q{font-size:22px;line-height:1.2;font-weight:750;margin:0 0 10px}
+.hint{font-size:14px;color:#5b6070;margin:0 0 14px}
+.opts{display:grid;gap:10px}
+.opts button,.cta{min-height:52px;border-radius:12px;border:2px solid #111318;background:#fff;color:#111318;font:650 17px Archivo,sans-serif;cursor:pointer;text-align:left;padding:10px 16px}
+.opts button:hover{background:#f4f5f8}
+.opts button.u{border-color:#d3232f;color:#d3232f}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.res{border-radius:14px;padding:18px;color:#fff}
+.res.em{background:#d3232f}.res.ur{background:#b25e00}.res.sc{background:#1f4fd8}
+.res b{display:block;font-size:24px;line-height:1.1;font-stretch:110%;margin-bottom:6px}
+.res p{color:#fff;font-size:15px}
+.cta{margin-top:12px;width:100%;text-align:center;background:#111318;color:#fff}
+.bar{height:6px;background:#e2e4ea;border-radius:3px;margin:0 0 16px}.bar i{display:block;height:100%;background:#111318;border-radius:3px;transition:width .2s}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+label.r{display:block;margin-top:8px}
+label.r .row{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+label.r output{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue);margin:0}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
+.duo div{border-top:4px solid var(--red);padding-top:8px}.duo div+div{border-color:var(--blue)}
+.duo b{display:block;font-size:clamp(30px,4vw,46px);line-height:1;font-stretch:115%;font-weight:800;font-variant-numeric:tabular-nums}
+.duo span{font-size:14px;color:var(--mute)}
+.meter{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px;margin:6px 0}
+.meter i{display:block;height:14px;border-radius:3px}
+.meter b{text-align:right;font-variant-numeric:tabular-nums}
+ul{padding-left:20px;max-width:68ch}li{margin-bottom:6px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media(max-width:860px){.grid,.cols{grid-template-columns:minmax(0,1fr)}.phone{max-width:380px;margin:0 auto;width:100%}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<nav><a href="index.html">Project</a><a href="map.html">Coverage map</a><a href="triage.html" aria-current="page">Booking triage</a><a href="memo.html">Memo</a></nav>
+<header class="band"><div class="wrap">
+<h1>Three questions at booking, so planned trips stop taking emergency crews</h1>
+<p class="mute">A prototype of the booking step, plus a small model of what it frees up at the 6 pm peak. The rule behind it: triage only sorts calls. It never refuses one, and "not sure" always counts as an emergency.</p>
+<div class="grid">
+ <div class="phone" aria-label="Booking flow prototype">
+  <div class="sb"><span>6:04 pm</span><span>Ambulance</span></div>
+  <div class="ah"><b>Book an ambulance</b><span>Emergency rides are free</span></div>
+  <div class="scr" id="scr"></div>
+ </div>
+ <div>
+  <h2>What triage frees up at one depot, 6 pm</h2>
+  <p class="small">Queueing model (Erlang C). The 27% non-urgent share (before the fee) and the 44-minute job come from the simulated trip file, which is made up and illustrative, not Blinkit's data. Calls per hour and the share triage moves are assumptions.</p>
+  <div class="box">
+   <label class="r"><span class="row">Calls per hour at this depot at 6 pm <output id="oL"></output></span><input type="range" id="L" min="0.2" max="4" step="0.1" value="1.2"></label>
+   <label class="r"><span class="row">Share of calls that are planned or non-urgent <output id="oS"></output></span><input type="range" id="S" min="0" max="0.5" step="0.01" value="0.27"></label>
+   <label class="r"><span class="row">Of those, share triage moves to a scheduled slot <output id="oT"></output></span><input type="range" id="T" min="0" max="1" step="0.05" value="0.8"></label>
+   <label class="r"><span class="row">Average job, dispatch to free again <output id="oJ"></output></span><input type="range" id="J" min="25" max="90" step="1" value="44"></label>
+   <label class="r"><span class="row">Crews on duty <output id="oC"></output></span><input type="range" id="C" min="1" max="6" step="1" value="2"></label>
+  </div>
+  <div class="duo">
+   <div><b id="w0">0%</b><span>chance an emergency finds no crew free, without triage</span></div>
+   <div><b id="w1">0%</b><span>with triage</span></div>
+  </div>
+  <div id="meters"></div>
+  <p id="crewtxt" style="margin-top:10px"></p>
+ </div>
+</div>
+</div></header>
+
+<section class="band" style="background:var(--panel)"><div class="wrap cols">
+ <div><h3>Why these three questions</h3><p>The first two copy the opening checks a dispatcher makes: is the person awake and breathing, and are there any time-critical signs. Either one sends a crew straight away. The third question is the only one that sorts: it asks whether the trip is needed now or is a planned visit, discharge or transfer.</p></div>
+ <div><h3>Safety rules</h3><ul><li>Every screen has "Not sure", and it always dispatches.</li><li>No question blocks a booking for more than one tap. The whole flow takes about 15 seconds.</li><li>An "urgent" result still dispatches now. Its only difference is the paramedic calls back on the way.</li></ul></div>
+ <div><h3>How I'd measure it</h3><ul><li>Under-triage: calls marked planned that the paramedic judged urgent on arrival. Target close to 0.</li><li>Over-triage is fine. Track it, but don't push it down at the cost of safety.</li><li>Emergency share of peak-hour trips, and the 10-minute rate at 6 pm, before and after.</li></ul></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>How it fits with the ₹2,500 fee</h2>
+<p>Blinkit now charges ₹2,500 for non-emergency transfers. Emergency rides stay free (<a href="https://x.com/deepigoyal/status/2118233615473541361" style="color:var(--blue)">Deepinder Goyal, on X, Nov 2026</a>). The fee changes behaviour after the fact. Triage sorts the call before a crew moves. In the simulated trip file, the emergency share rises from 73% before 5 Nov to 87% after, which is the kind of shift the fee is meant to cause (simulated data, illustrative only). Triage then moves the remaining planned trips out of the evening peak, when crews are scarcest.</p>
+<p class="small">Questions are drafted for discussion and would need sign-off from Blinkit's medical team. This is not clinical guidance.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const flow={
+ q1:{n:1,q:"Is the patient awake and breathing normally?",h:"If you can't tell, choose Not sure.",o:[["Yes","q2"],["No","EM"],["Not sure","EM",1]]},
+ q2:{n:2,q:"Do any of these apply right now?",h:"Chest pain · face drooping, arm weakness or slurred speech · heavy bleeding · serious accident or fall · severe breathing trouble · seizure · pregnancy emergency",o:[["Yes, at least one","EM"],["None of these","q3"],["Not sure","EM",1]]},
+ q3:{n:3,q:"When does the patient need to reach a hospital?",h:"Planned means a scheduled visit, a discharge, or a transfer between hospitals.",o:[["Now, it can't wait","UR"],["It's planned, I can pick a time","SC"],["Not sure","EM",1]]}};
+const out={
+ EM:["em","Emergency: ambulance on the way","Free. The nearest crew is dispatched now. Stay on the line: a paramedic will guide you until the crew arrives.","Track ambulance"],
+ UR:["ur","Urgent: ambulance on the way","Free. A crew is dispatched now, and the paramedic will call you on the way to check on the patient.","Track ambulance"],
+ SC:["sc","Scheduled transfer","Pick a slot for a planned trip. Planned trips cost ₹2,500, and the money goes to the Eternal Foundation. If things get worse, tap Emergency at any time.","Choose a time"]};
+const render=k=>{const s=$('scr');
+ if(flow[k]){const f=flow[k];s.innerHTML=`<div class="step">Question ${f.n} of 3</div><div class="bar"><i style="width:${f.n/3*100}%"></i></div><p class="q">${f.q}</p><p class="hint">${f.h}</p><div class="opts">${f.o.map((o,i)=>`<button data-go="${o[1]}" class="${o[2]?'u':''}">${o[0]}</button>`).join('')}</div>`;}
+ else{const r=out[k];s.innerHTML=`<div class="res ${r[0]}"><b>${r[1]}</b><p>${r[2]}</p></div><button class="cta" data-go="q1">${r[3]}</button><p class="hint" style="margin-top:14px">Prototype: the button restarts the flow.</p>`;}
+ const b=s.querySelector('button');if(b)b.focus({preventScroll:true});};
+$('scr').addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(b)render(b.dataset.go);});
+render('q1');
+const ec=(c,a)=>{if(a>=c)return 1;let s=0,t=1;for(let k=0;k<c;k++){if(k>0)t*=a/k;s+=t;}const top=t*a/c*c/(c-a);return top/(s+top);};
+const need=(lam,mu)=>{let c=1;while(ec(c,lam/mu)>0.1&&c<50)c++;return c;};
+const pct=x=>Math.round(x*100)+'%';
+const upd=()=>{const L=+$('L').value,S=+$('S').value,T=+$('T').value,J=+$('J').value,C=+$('C').value;
+ $('oL').textContent=L.toFixed(1);$('oS').textContent=pct(S);$('oT').textContent=pct(T);$('oJ').textContent=J+' min';$('oC').textContent=C;
+ const mu=60/J,l0=L,l1=L*(1-S*T);
+ const w0=ec(C,l0/mu),w1=ec(C,l1/mu);$('w0').textContent=pct(w0);$('w1').textContent=pct(w1);
+ const u0=Math.min(1,l0/mu/C),u1=Math.min(1,l1/mu/C);
+ $('meters').innerHTML=[["Crew busy, no triage",u0,'var(--red)'],["Crew busy, triage",u1,'var(--blue)']].map(m=>`<div class="meter"><span>${m[0]}</span><span><i style="width:${m[1]*100}%;background:${m[2]}"></i></span><b>${pct(m[1])}</b></div>`).join('');
+ const c0=need(l0,mu),c1=need(l1,mu);
+ $('crewtxt').textContent=`To keep the no-crew-free chance at 10% or less, this depot needs ${c0} crew${c0>1?'s':''} at 6 pm without triage and ${c1} with it. Triage moves ${(L*S*T).toFixed(2)} trips an hour out of the peak.`;};
+['L','S','T','J','C'].forEach(i=>$(i).addEventListener('input',upd));upd();
+}
+</script>
+</body>
+</html>

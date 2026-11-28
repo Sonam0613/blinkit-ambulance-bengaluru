@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bengaluru 10-minute ambulance study</title>
+<meta name="description" content="An outside-in study of where Blinkit Ambulance's next Bengaluru depots should go, how many paramedics they need, and a booking triage prototype. By Sonam Oberoi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<style>
+/* VOICE work: a case study a hiring panel reads in five minutes
+   IDEA a control-room response board, same as the map: the city as hexes, each a stopwatch
+   PICTURE the calibrated coverage map itself, with the three numbers beside it
+   COLOUR white ground, ink #111318, cobalt #1f4fd8 for covered, signal red #d3232f for depots and emphasis
+   TYPE Archivo wide 800 + Archivo
+   LAYOUT title across the top, map left 58% with figures right; then bands for logic, build, findings, limits */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0f12);--ink:light-dark(#111318,#eceef2);--mute:light-dark(#5b6070,#9aa0ad);--line:light-dark(#e2e4ea,#2a2d35);--panel:light-dark(#f4f5f8,#17191f);--red:light-dark(#d3232f,#ff5a63);--blue:light-dark(#1f4fd8,#7ea2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--blue)}
+nav{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;padding:12px max(4vw,16px);border-bottom:1px solid var(--line)}
+nav a{color:var(--ink);text-decoration:none;font-weight:600}nav a[aria-current]{color:var(--red)}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05;letter-spacing:-.02em;font-stretch:112%;font-weight:800;margin:0 0 10px;max-width:20ch;text-wrap:balance}
+h2{font-size:clamp(24px,2.6vw,30px);line-height:1.12;font-stretch:108%;font-weight:780;margin:0 0 12px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14px;color:var(--mute)}
+.by{font-size:15px;color:var(--mute);margin-bottom:22px}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px;align-items:start;border-top:3px solid var(--ink);padding-top:22px}
+.hero img{border-radius:6px;border:1px solid var(--line)}
+.figs{display:grid;gap:18px}
+.f b{display:block;font-size:clamp(36px,4.4vw,56px);line-height:1;font-stretch:115%;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.f.c b{color:var(--blue)}
+.f span{display:block;font-size:15px;color:var(--mute);margin-top:4px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border:2px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:650}
+.btn.p{background:var(--ink);color:var(--bg)}
+.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.steps{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 28px}
+.steps li{border-top:4px solid var(--blue);padding-top:10px}
+.steps li:nth-child(5),.steps li:nth-child(6){border-color:var(--red)}
+.steps .n{font-size:14px;font-weight:700;color:var(--mute)}
+.steps p{font-size:16px}
+.steps .why{font-size:15px;color:var(--mute)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:14px 0}
+.cal div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.cal b{display:block;font-size:30px;line-height:1.1;font-stretch:112%}
+ul{padding-left:20px;max-width:68ch}li{margin-bottom:6px}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+@media(max-width:860px){.hero,.cols{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.steps,.cal{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav><a href="index.html" aria-current="page">Project</a><a href="map.html">Coverage map</a><a href="triage.html">Booking triage</a><a href="memo.html">Memo</a></nav>
+<header class="band"><div class="wrap">
+<h1>How far can a 10-minute ambulance reach in Bengaluru, and what would it take to reach further?</h1>
+<p class="by">Sonam Oberoi · outside-in study of Blinkit Ambulance's Bengaluru Phase 2 · built from public data, not Blinkit's data · Nov 2026</p>
+<div class="hero">
+ <a href="map.html" aria-label="Open the interactive coverage map"><img src="img/map.jpg" alt="Hex map of Bengaluru coloured by ambulance response time at 6 pm, with 4 live and 4 proposed depots" width="1442" height="1282"></a>
+ <div>
+  <div class="figs">
+   <div class="f"><b>1.2%</b><span>of Bengaluru residents an ambulance from the 4 live depots can reach within 10 minutes at 6 pm (8.1% at night)</span></div>
+   <div class="f c"><b>14.7%</b><span>with 4 more depots in the places the optimiser picks, west and central</span></div>
+   <div class="f"><b>~81</b><span>paramedics on the roster to run those 8 depots, at 1 emergency per 100,000 people a day</span></div>
+  </div>
+  <p class="small" style="margin-top:14px">Outside-in estimates. The 6 pm speed is calibrated on 20 routes I timed in Google Maps. Demand is the least certain input, and the map lets you change it.</p>
+  <div class="btns"><a class="btn p" href="map.html">Open the coverage map</a><a class="btn" href="triage.html">Try the triage prototype</a><a class="btn" href="memo.html">Read the 2-page memo</a></div>
+ </div>
+</div>
+</div></header>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+<h2>The question I started from</h2>
+<div class="cols">
+ <div><p>Blinkit Ambulance promises an ambulance in about 10 minutes. It hit that for 83% of its first 594 cases in Gurugram, and opened in Bengaluru on 18 Nov 2026 with 4 ambulances in Domlur, Indiranagar, BTM Layout and Bommanahalli. Deepinder Goyal has said paramedics, not vehicles, are the bottleneck.</p>
+ <p>So the useful question isn't just "which area next?" It's this: where do new depots bring the most people inside 10 minutes, and how many paramedics does each one need?</p></div>
+ <div><p>My first plan was the usual one: score 10 areas I picked on weighted criteria and rank them. I dropped it for two reasons. The answer depends on weights I'd choose myself. And it never touches the paramedic constraint the team has named.</p>
+ <p>Instead I built a small model of the whole city that counts people, not areas, and turns the paramedic question into a number.</p></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>The logic, step by step</h2>
+<ol class="steps">
+ <li><span class="n">Step 1 · Grid</span><h3>Cut the city into 942 hexagons</h3><p>Each is about 0.74 km², covering all 243 BBMP wards. Each gets a population from WorldPop's 100 m grid: 11.7 million people in total.</p><p class="why">Why: equal-sized cells mean every part of the city is compared fairly, not just the areas I thought of.</p></li>
+ <li><span class="n">Step 2 · Roads</span><h3>Build drive times on real roads</h3><p>About 173,000 OpenStreetMap roads, one-way streets respected, with a speed for each road type. Response = 2 min dispatch + the drive.</p><p class="why">Why: a 3 km straight line can be a 20-minute drive in Bengaluru.</p></li>
+ <li><span class="n">Step 3 · Calibrate</span><h3>Check 6 pm traffic against Google Maps</h3><p>I timed 20 routes across the city at 6 pm on a weekday. Peak speeds come out at 49% of free-flow, and the model is then off by 3.9 minutes per route on average.</p><p class="why">Why: the peak number is only worth quoting once it's tested against real traffic.</p></li>
+ <li><span class="n">Step 4 · Place</span><h3>Let an optimiser place the depots</h3><p>A maximal covering location model, the standard method for siting ambulances. It adds the depot that brings the most new people inside 10 minutes, then repeats. An exact solver confirmed the 4-depot answer.</p><p class="why">Why: it replaces my guesses with a rule anyone can check.</p></li>
+ <li><span class="n">Step 5 · Staff</span><h3>Size crews with a queueing model</h3><p>Erlang C, the maths call centres use. For each depot and hour, it finds the fewest crews so that 9 in 10 calls find a crew free. Then shifts × 1.3 for leave and training gives the roster.</p><p class="why">Why: it turns "paramedics are the bottleneck" into a hiring number per depot.</p></li>
+ <li><span class="n">Step 6 · Protect</span><h3>Keep crews for real emergencies</h3><p>A 3-question booking step that moves planned trips out of the 6 pm peak, plus a model of the crew load it frees. "Not sure" always dispatches.</p><p class="why">Why: the ₹2,500 fee works after the fact. Triage works before a crew moves.</p></li>
+</ol>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+<h2>What I found</h2>
+<div class="cols">
+ <div>
+  <ul>
+   <li><b>The live network is tightly clustered.</b> All 4 live areas sit within about 7 km of each other. Domlur and Indiranagar are about 1.2 km apart.</li>
+   <li><b>The next depots belong west and central:</b> Nagapura (by Malleshwaram), Chamrajapet, Vijayanagar and Sampangiram Nagar. Ten added depots reach about 30% at 6 pm.</li>
+   <li><b>Paramedics scale with reach.</b> One west depot serves about 3.6 million people and needs 4 to 5 crews at a time. At 2 emergencies per 100,000 a day the roster grows from about 81 to about 119.</li>
+   <li><b>Triage matters most at 6 pm.</b> At one 2-crew depot, moving most planned trips out of the peak cuts the chance an emergency finds no crew free from about 27% to 18% (illustrative).</li>
+  </ul>
+ </div>
+ <div>
+  <h3>My original 10 areas, tested one at a time</h3>
+  <div class="scroll"><table><thead><tr><th>Area</th><th class="n">Extra people in 10 min at 6 pm</th></tr></thead><tbody>
+  <tr><td>Malleshwaram</td><td class="n">2.9 lakh</td></tr><tr><td>Jayanagar</td><td class="n">2.3 lakh</td></tr><tr><td>Hebbal</td><td class="n">1.9 lakh</td></tr><tr><td>Koramangala</td><td class="n">1.5 lakh</td></tr><tr><td>HSR Layout</td><td class="n">68,000</td></tr><tr><td>JP Nagar</td><td class="n">32,000</td></tr><tr><td>Whitefield, Bellandur, Marathahalli</td><td class="n">under 13,000 each</td></tr><tr><td>Electronic City</td><td class="n">outside BBMP</td></tr>
+  </tbody></table></div>
+  <p class="small" style="margin-top:8px">The east scores low partly because the population data is projected from Census 2011, which likely undercounts the IT corridor. That's the first thing I'd re-check.</p>
+ </div>
+</div>
+<h3 style="margin-top:20px">The 6 pm calibration</h3>
+<div class="cal"><div><b>20</b>routes timed in Google Maps, 26 to 55 min each</div><div><b>0.49</b>peak speed as a share of free-flow (first guess was 0.55)</div><div><b>3.9 min</b>average gap per route after calibration, almost no bias</div></div>
+</div></section>
+
+<section class="band"><div class="wrap cols">
+ <div>
+  <h2>What I built</h2>
+  <ul>
+   <li><a href="map.html">Coverage map</a>: an interactive hex map with peak and night views, sliders for added depots, peak speed, demand and job time, and a crew table that updates live.</li>
+   <li><a href="triage.html">Triage prototype</a>: a clickable 3-question booking flow, plus a queueing model of the 6 pm crew load.</li>
+   <li><a href="memo.html">2-page memo</a>, led by three numbers, with every fact sourced and every assumption labelled.</li>
+   <li>The Python pipeline that produces all of it, and reruns for any city with an OpenStreetMap extract and a population grid.</li>
+  </ul>
+ </div>
+ <div>
+  <h2>How I built it</h2>
+  <ul>
+   <li><b>Python:</b> NetworkX for shortest paths, H3 for the hex grid, Shapely and Rasterio for the geography, PuLP with HiGHS for the exact optimisation, NumPy and pandas.</li>
+   <li><b>Data:</b> OpenStreetMap (Overpass API) for roads and 1,144 hospitals, WorldPop 2020, DataMeet's BBMP ward boundaries, and my own 20 Google Maps route timings.</li>
+   <li><b>Front end:</b> plain HTML and JavaScript with Leaflet. The coverage, greedy optimiser and Erlang C all rerun in the browser, so every slider is live.</li>
+   <li>I built it with an AI coding assistant. The framing, the method choices, the Google Maps calibration and the checks are mine.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap cols">
+ <div>
+  <h2>What this doesn't know</h2>
+  <ul>
+   <li>Exact depot sites aren't public, so I used area centres.</li>
+   <li>Demand is assumed (1 emergency per 100,000 people a day). The hourly pattern and job time come from a simulated trip file, which is made up and illustrative.</li>
+   <li>Google Maps gives car times, and ambulances may be a little faster, so peak coverage is a cautious estimate.</li>
+   <li>OSM hospitals include small nursing homes, so the gap to an emergency-capable hospital is bigger than the map shows.</li>
+  </ul>
+ </div>
+ <div>
+  <h2>What I'd do with the real data</h2>
+  <ul>
+   <li>Swap in actual depot sites, call logs and job times, and re-run in an afternoon.</li>
+   <li>Re-rank the east with newer population data or Blinkit's own order density.</li>
+   <li>Turn the crew planner into a weekly roster sheet for the training academy.</li>
+   <li>Pilot the triage step at one depot, tracking under-triage and the 6 pm 10-minute rate.</li>
+  </ul>
+ </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p>Sources: Storyboard18 (Jan 2026); MediaNews4U (18 Nov 2026); NewKerala and YourStory (Nov 2026); Franchise India; Outlook Business; Business Standard; <a href="https://x.com/deepigoyal/status/2118233615473541361">Deepinder Goyal's post on X</a> on the ₹2,500 fee (Nov 2026). Data: © OpenStreetMap contributors (ODbL); WorldPop (CC BY 4.0); DataMeet Municipal_Spatial_Data.</p>
+<p>Sonam Oberoi · BA (Hons) Geography, Miranda House, University of Delhi. Not affiliated with Blinkit. Every modelled number is an outside-in estimate.</p>
+</div></footer>
+</body>
+</html>
